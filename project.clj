@@ -22,8 +22,9 @@
 
   :profiles
   {;; :default [:base :system :user :provided :dev]
-   :provided {:dependencies [[org.clojure/clojure "1.12.1"]]}
-   :c1.12    {:dependencies [[org.clojure/clojure "1.12.1"]]}
+   :provided {:dependencies [[org.clojure/clojure "1.12.8"]]}
+   :c1.13    {:dependencies [[org.clojure/clojure "1.13.0-alpha11"]]}
+   :c1.12    {:dependencies [[org.clojure/clojure "1.12.8"]]}
    :c1.11    {:dependencies [[org.clojure/clojure "1.11.4"]]}
    :c1.10    {:dependencies [[org.clojure/clojure "1.10.3"]]}
    :c1.9     {:dependencies [[org.clojure/clojure "1.9.0"]]}
@@ -36,31 +37,31 @@
     :java-source-paths ["test/java" "src/java"]
     :resource-paths    ["test/resources"]
     :dependencies
-    [[ring/ring-core                 "1.14.2"]
-     [ring/ring-jetty-adapter        "1.14.2"]
-     [ring/ring-defaults              "0.6.0"]
+    [[ring/ring-core                 "1.15.6"]
+     [ring/ring-jetty-adapter        "1.15.6"]
+     [ring/ring-defaults              "0.7.1"]
      [ring-request-proxy             "0.1.11"]
      [ring-basic-authentication       "1.2.0"]
-     [org.clojure/data.codec          "0.2.0"]
+     [org.clojure/data.codec          "0.2.1"]
      [junit/junit                    "4.13.2"]
-     [org.clojure/tools.logging       "1.3.0"]
-     [ch.qos.logback/logback-classic "1.5.18"]
+     [org.clojure/tools.logging       "1.3.2"]
+     [ch.qos.logback/logback-classic  "1.6.8"]
      [clj-http                       "3.13.1"]
-     [io.netty/netty-all       "4.1.98.Final"]
-     [org.clojure/data.json           "2.5.1"]
+     [io.netty/netty-all      "4.1.141.Final"]
+     [org.clojure/data.json           "2.5.2"]
      [http.async.client               "1.3.0"] ; TODO Update (newer versions failing)
      [hato                            "1.0.0"]
-     [compojure                       "1.7.1"]
-     [org.clojure/tools.cli         "1.1.230"]]
+     [compojure                       "1.7.2"]
+     [org.clojure/tools.cli         "1.4.256"]]
 
     :plugins
     [[lein-pprint  "1.3.2"]
-     [lein-ancient "0.7.0"]
+     [lein-ancient "1.0.0"]
      [com.taoensso.forks/lein-codox "0.10.11"]]}
 
    :nrepl
    {:plugins
-    [[cider/cider-nrepl         "0.57.0"]
+    [[cider/cider-nrepl         "0.64.1"]
      [mx.cider/enrich-classpath "1.19.3"]]}}
 
   :aliases
