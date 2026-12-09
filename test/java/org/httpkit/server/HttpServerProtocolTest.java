@@ -654,7 +654,7 @@ public class HttpServerProtocolTest {
                 }
             };
         RingHandler handler = new RingHandler(application, false, workers,
-            logger, EventLogger.NOP, EventNames.DEFAULT, "http-kit", true);
+            logger, EventLogger.NOP, EventNames.DEFAULT, "http-kit");
         HttpServer server = new HttpServer("127.0.0.1", 0, handler,
             1024, 1024, 1024, ProxyProtocolOption.DISABLED);
         server.start();

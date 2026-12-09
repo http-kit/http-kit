@@ -112,8 +112,16 @@ public class HttpServer implements Runnable {
     public HttpServer(String ip, int port, IHandler handler, int maxBody, int maxLine, int maxWs,
                       ProxyProtocolOption proxyProtocolOption)
             throws IOException {
-        this(ip, port, handler, maxBody, maxLine, maxWs, proxyProtocolOption, "http-kit", true,
+        this(ip, port, handler, maxBody, maxLine, maxWs, proxyProtocolOption, "http-kit",
                 ContextLogger.ERROR_PRINTER, DEFAULT_WARN_LOGGER, EventLogger.NOP, EventNames.DEFAULT);
+    }
+
+    public HttpServer(String ip, int port, IHandler handler, int maxBody, int maxLine, int maxWs,
+                      ProxyProtocolOption proxyProtocolOption, String serverHeader,
+                      ContextLogger<String, Throwable> errorLogger, ContextLogger<String, Throwable> warnLogger,
+                      EventLogger<String> eventLogger, EventNames eventNames) throws IOException {
+        this(ip, port, handler, maxBody, maxLine, maxWs, proxyProtocolOption, serverHeader, true,
+                errorLogger, warnLogger, eventLogger, eventNames);
     }
 
     public HttpServer(String ip, int port, IHandler handler, int maxBody, int maxLine, int maxWs,
@@ -155,6 +163,14 @@ public class HttpServer implements Runnable {
         this.serverChannel = openedChannel;
     }
 
+
+    public HttpServer(AddressFinder addressFinder, ServerChannelFactory channelFactory, IHandler handler,
+                      int maxBody, int maxLine, int maxWs, ProxyProtocolOption proxyProtocolOption, String serverHeader,
+                      ContextLogger<String, Throwable> errorLogger, ContextLogger<String, Throwable> warnLogger,
+                      EventLogger<String> eventLogger, EventNames eventNames) throws IOException {
+        this(addressFinder, channelFactory, handler, maxBody, maxLine, maxWs, proxyProtocolOption, serverHeader, true,
+                errorLogger, warnLogger, eventLogger, eventNames);
+    }
 
     public HttpServer (AddressFinder addressFinder, ServerChannelFactory channelFactory, IHandler handler, int maxBody, int maxLine, int maxWs,
         ProxyProtocolOption proxyProtocolOption,

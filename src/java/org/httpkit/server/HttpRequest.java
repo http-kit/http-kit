@@ -42,6 +42,10 @@ public class HttpRequest {
     SocketAddress remoteAddr;
     AsyncChannel channel;
 
+    public HttpRequest(HttpMethod method, String url, HttpVersion version) {
+        this(method, url, version, true);
+    }
+
     public HttpRequest(HttpMethod method, String url, HttpVersion version, boolean legacyUnsafeRemoteAddr) {
         this.method = method;
         this.version = version;

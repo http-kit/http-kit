@@ -11,6 +11,15 @@ public class PersistentConn implements Comparable<PersistentConn> {
     public final SocketAddress addr;
     public final SelectionKey key;
 
+    public PersistentConn(long timeoutTs, SocketAddress addr, String host, SelectionKey key) {
+        this(timeoutTs, addr, host, key, key == null ? null : key.attachment());
+    }
+
+    PersistentConn(long timeoutTs, SocketAddress addr, String host, SelectionKey key, Object attachedRequest) {
+        this(timeoutTs, addr, host, attachedRequest instanceof HttpsRequest,
+                attachedRequest instanceof HttpsRequest ? ((HttpsRequest) attachedRequest).tlsPolicy : null, key);
+    }
+
     public PersistentConn(long timeoutTs, SocketAddress addr, String host,
                           boolean secure, SelectionKey key) {
         this(timeoutTs, addr, host, secure, null, key);

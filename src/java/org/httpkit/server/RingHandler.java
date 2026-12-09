@@ -334,7 +334,7 @@ public class RingHandler implements IHandler {
     final boolean legacyContentLength;
 
     public RingHandler(IFn handler, boolean isRingAsync, ExecutorService execs) {
-        this(handler, isRingAsync, execs, ContextLogger.ERROR_PRINTER, EventLogger.NOP, EventNames.DEFAULT, "http-kit", true);
+        this(handler, isRingAsync, execs, ContextLogger.ERROR_PRINTER, EventLogger.NOP, EventNames.DEFAULT, "http-kit");
     }
 
     public RingHandler(int thread, IFn handler, boolean isRingAsync, String prefix, int queueSize, String serverHeader) {
@@ -353,6 +353,12 @@ public class RingHandler implements IHandler {
         this.isRingAsync = isRingAsync;
         this.serverHeader = serverHeader;
         this.legacyContentLength = true; // default value for backward compatibility
+    }
+
+    public RingHandler(IFn handler, boolean isRingAsync, ExecutorService execs,
+            ContextLogger<String, Throwable> errorLogger, EventLogger<String> eventLogger, EventNames eventNames,
+            String serverHeader) {
+        this(handler, isRingAsync, execs, errorLogger, eventLogger, eventNames, serverHeader, true);
     }
 
     public RingHandler(IFn handler, boolean isRingAsync, ExecutorService execs,

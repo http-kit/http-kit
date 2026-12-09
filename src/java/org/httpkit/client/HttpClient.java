@@ -281,11 +281,8 @@ public class HttpClient implements Runnable {
                         // Ensure that the key is added to keepalives exactly once on a state transition. There could be cases where decoder reaches
                         // ALL_READ state multiple times.
                         if (oldState != ALL_READ) {
-                            Object tlsPolicy = req instanceof HttpsRequest
-                                    ? ((HttpsRequest) req).tlsPolicy : null;
                             keepalives.offer(new PersistentConn(now + req.cfg.keepAlive,
-                                    req.addr, req.host, req instanceof HttpsRequest,
-                                    tlsPolicy, key));
+                                    req.addr, req.host, key, req));
                         }
                     } else {
                         closeQuietly(key);

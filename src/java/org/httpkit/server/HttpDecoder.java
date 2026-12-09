@@ -64,6 +64,10 @@ public class HttpDecoder {
     private final boolean legacyUnsafeRemoteAddr;
     private int headerBytes;
 
+    public HttpDecoder(int maxBody, int maxLine, ProxyProtocolOption proxyProtocolOption) {
+        this(maxBody, maxLine, proxyProtocolOption, true);
+    }
+
     public HttpDecoder(int maxBody, int maxLine, ProxyProtocolOption proxyProtocolOption, boolean legacyUnsafeRemoteAddr) {
         this.maxBody = maxBody;
         this.maxHeaderBytes = Math.max(64 * 1024, maxLine);
