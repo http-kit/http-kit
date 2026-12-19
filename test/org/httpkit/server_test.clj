@@ -724,6 +724,53 @@
           (is (= 0 (queued-bytes ch)) "Client has read everything")))
       (finally (server)))))
 
+(deftest test-lazy-seq-body-streams ; Ref. #595
+  (let [event-2  (promise)
+        server   (run-server
+                   (fn [req]
+                     {:status  200
+                      :headers {"Content-Type" "text/event-stream"}
+                      :body    (case (:uri req)
+                                 "/sse"   (cons "data: 1\n\n" (lazy-seq [@event-2]))
+                                 "/throw" (cons "data: 1\n\n" (lazy-seq (throw (Exception. "boom"))))
+                                 "/empty" (lazy-seq nil))})
+                   {:port 3474})
+        read-until ; Read from socket until s seen, or EOF
+        (fn [in s]
+          (loop [acc ""]
+            (if (.contains ^String acc ^String s)
+              acc
+              (let [b (.read ^java.io.InputStream in)]
+                (if (neg? b) acc (recur (str acc (char b))))))))]
+    (try
+      (testing "First element is sent while next is pending, and connection is kept alive"
+        (with-open [socket (doto (java.net.Socket. "localhost" 3474) (.setSoTimeout 5000))]
+          (let [in (.getInputStream socket), out (.getOutputStream socket)]
+            (.write out (.getBytes "GET /sse HTTP/1.1\r\nHost: localhost\r\n\r\n"))
+            (let [head (read-until in "data: 1")]
+              (is (.contains ^String head "data: 1") "Event 1 arrives before event 2 is produced")
+              (is (.contains ^String head "Transfer-Encoding: chunked")))
+            (deliver event-2 "data: 2\n\n")
+            (is (.contains ^String (read-until in "\r\n0\r\n\r\n") "data: 2"))
+
+            (.write out (.getBytes "GET /empty HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"))
+            (is (re-find #"(?i)content-length: 0\r\n" (slurp in))))))
+
+      (testing "HTTP/1.0 response is close-delimited"
+        (with-open [socket (doto (java.net.Socket. "localhost" 3474) (.setSoTimeout 5000))]
+          (.write (.getOutputStream socket) (.getBytes "GET /sse HTTP/1.0\r\n\r\n"))
+          (let [resp (slurp (.getInputStream socket))]
+            (is (.endsWith ^String resp "\r\n\r\ndata: 1\n\ndata: 2\n\n"))
+            (is (not (.contains ^String resp "chunked"))))))
+
+      (testing "Error mid-seq closes connection without final chunk"
+        (with-open [socket (doto (java.net.Socket. "localhost" 3474) (.setSoTimeout 5000))]
+          (.write (.getOutputStream socket) (.getBytes "GET /throw HTTP/1.1\r\nHost: localhost\r\n\r\n"))
+          (let [resp (slurp (.getInputStream socket))]
+            (is (.contains ^String resp "data: 1"))
+            (is (not (.contains ^String resp "\r\n0\r\n\r\n"))))))
+      (finally (server)))))
+
 (defroutes custom-routes
   (GET "/" [] "hello world"))
 
