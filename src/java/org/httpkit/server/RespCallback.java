@@ -21,6 +21,11 @@ public class RespCallback {
         server.responseComplete(key);
     }
 
+    // Close without completing the response, e.g. when a streamed body fails
+    void abort() {
+        server.finishCloseDelimitedResponse(key);
+    }
+
     void closeAfterResponse() {
         if (server != null) {
             server.closeAfterResponse(key);

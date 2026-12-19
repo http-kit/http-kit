@@ -9,6 +9,7 @@ import static org.httpkit.server.ClojureRing.HEADERS;
 import static org.httpkit.server.ClojureRing.buildRequestMap;
 import static org.httpkit.server.ClojureRing.getStatus;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.ArrayBlockingQueue;
@@ -32,7 +33,9 @@ import org.httpkit.server.Frame.PingFrame;
 import org.httpkit.server.Frame.PongFrame;
 
 import clojure.lang.AFn;
+import clojure.lang.Counted;
 import clojure.lang.IFn;
+import clojure.lang.ISeq;
 import clojure.lang.IPersistentMap;
 import clojure.lang.Keyword;
 import clojure.lang.PersistentArrayMap;
@@ -221,7 +224,12 @@ class HttpHandler implements Runnable {
             Telemetry.log(eventLogger, eventNames.serverStatus404);
         } else {
             Object body = resp.get(BODY);
-            if (!(body instanceof AsyncChannel)) { // hijacked
+            // Lazy seqs may be slow or infinite (e.g. SSE), so send each
+            // element as it's realized instead of buffering. Ref. #595
+            if (body instanceof ISeq && !(body instanceof Counted)
+                    && req.method != HttpMethod.HEAD && req.channel != null) {
+                streamSeq(resp, (ISeq) body);
+            } else if (!(body instanceof AsyncChannel)) { // hijacked
                 HeaderMap headers = HeaderMap.camelCase((Map) resp.get(HEADERS));
                 addConnectionHeader(headers);
                 final int status = getStatus(resp);
@@ -229,6 +237,30 @@ class HttpHandler implements Runnable {
                     this.legacyContentLength, req.method == HttpMethod.HEAD));
                 Telemetry.log(eventLogger, eventNames.serverStatusPrefix + status);
             }
+        }
+    }
+
+    private void streamSeq(Map resp, ISeq seq) throws Throwable {
+        AsyncChannel ch = req.channel;
+        Map head = new HashMap(resp);
+        seq = seq.seq(); // Realize before committing headers, so errors here still get a 500
+        head.put(BODY, seq == null ? null : seq.first().toString());
+        try {
+            boolean open = ch.send(head, seq == null); // Status, headers, first element
+            Telemetry.log(eventLogger, eventNames.serverStatusPrefix + getStatus(resp));
+            while (open && seq != null) {
+                seq = seq.next();
+                if (seq == null) {
+                    ch.serverClose(0);
+                } else {
+                    open = ch.send(seq.first().toString(), false);
+                }
+            }
+        } catch (Throwable e) {
+            if (ch.isResponseStarted()) {
+                cb.abort(); // Close, so client can tell the response is incomplete
+            }
+            throw e;
         }
     }
 
